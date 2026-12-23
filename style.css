@@ -20,7 +20,7 @@ p{margin:0 0 10px}
 .tab{background:rgba(24,12,6,.62);color:var(--candle);border:1px solid rgba(243,227,189,.28);border-radius:3px;padding:7px 10px;font:500 15px/1.2 var(--ui);white-space:nowrap}
 button.tab{cursor:pointer;min-height:36px}
 main,#notes,footer{max-width:660px;margin:0 auto;padding:0 16px}
-main{padding-bottom:36px}footer{text-align:center;padding-bottom:28px}
+main{padding-bottom:36px;overflow-x:clip}footer{text-align:center;padding-bottom:28px}
 
 .sheet{position:relative;color:var(--ink);background:linear-gradient(97deg,rgba(120,88,40,.16),transparent 9%,transparent 90%,rgba(120,88,40,.2)),linear-gradient(var(--paper-hi),var(--paper));padding:22px 20px;margin:0 0 18px;border-radius:2px;box-shadow:0 1px 0 #fff6 inset,0 2px 3px rgba(12,5,1,.5),0 14px 26px rgba(12,5,1,.42)}
 .sheet h2{font-size:29px;margin-bottom:10px}

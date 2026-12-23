@@ -11,7 +11,7 @@ Runs on GitHub Pages with Firebase Realtime Database (the project shared with Sk
 - Players guess and pick a favourite on the same screen, and nobody can pick their own verse.
 - The poet is only named at the reveal.
 - Write the real lines from memory (small slips allowed) and you get 3 points, then only pick a favourite.
-- The house tops small games up to five verses, so it adds none once there are four forgeries.
+- With three players the house always adds exactly one fake. Otherwise it tops the round up to five verses, so it adds none once there are four forgeries.
 - About a quarter of the poems are by terrible poets, or by great poets on a terrible day.
 - Extracts never played come up first, then the ones played longest ago.
 

@@ -11,7 +11,11 @@ for (const p of P) {
 assert(R.isTruth(['he bit an angleworm in half', 'and ate the fellow raw'], P[0]));
 for (const [n, want] of [[1, 5], [2, 5], [3, 5], [4, 5], [5, 6], [8, 9]]) {
   const v = Array.from({ length: n }, (_, i) => ({ id: 'p' + i, lines: ['line one number ' + i, 'second ' + i] }));
-  assert.equal(R.buildOptions(P[0], v, seed(n + 5)).options.length, want);
+  assert.equal(R.buildOptions(P[0], v, n, seed(n + 5)).options.length, want);
+}
+for (const k of [0, 1, 2, 3]) {   // three players, only k of them forging
+  const v = Array.from({ length: k }, (_, i) => ({ id: 'p' + i, lines: ['line one number ' + i, 'second ' + i] }));
+  assert.equal(R.buildOptions(P[0], v, 3, seed(9)).options.filter(o => o.kind === 'house').length, 1);
 }
 let bad = 0, tot = 0;
 for (let s = 1; s < 3000; s++) for (const n of [3, 5, 8]) {

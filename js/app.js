@@ -138,7 +138,7 @@ const voted = id => !!favOf(id) && (isTruther(id) || !!guessOf(id));
 function collect() {
   if (!isHost() || S.G.phase !== 'write') return;
   const verses = players().filter(wrote).map(id => ({ id, lines: S.P[id].lie.split('\n') }));
-  writeGame(Object.assign({ phase: 'vote' }, H.buildOptions(poem(), verses)));
+  writeGame(Object.assign({ phase: 'vote' }, H.buildOptions(poem(), verses, players().length)));
 }
 function reveal() {
   if (!isHost() || S.G.phase !== 'vote') return;

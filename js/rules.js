@@ -30,11 +30,11 @@
     return row[b.length] / Math.max(a.length, b.length) >= 0.85;
   }
 
-  // Small games are topped up with house fakes to five verses, counting the real one.
-  const houseCount = nForged => Math.max(0, RULES.minOptions - 1 - nForged);
+  // A game of three always gets exactly one house fake. Otherwise the house tops up to five verses, counting the real one.
+  const houseCount = (nForged, nPlayers) => nPlayers === 3 ? 1 : Math.max(0, RULES.minOptions - 1 - nForged);
 
   // verses: [{id, lines: [a, b]}]. Returns the verses to vote on, and who wrote the real lines.
-  function buildOptions(poem, verses, rand) {
+  function buildOptions(poem, verses, nPlayers, rand) {
     rand = rand || Math.random;
     const truthers = [], groups = [];
     for (const v of verses) {
@@ -46,7 +46,7 @@
     }
     const options = [{ kind: 'truth', lines: tidy(poem.t), authors: [] }];
     groups.forEach(g => options.push({ kind: 'forged', lines: g.lines, authors: g.authors }));
-    shuffle(poem.f, rand).slice(0, houseCount(groups.length)).forEach(f => options.push({ kind: 'house', lines: tidy(f), authors: [] }));
+    shuffle(poem.f, rand).slice(0, houseCount(groups.length, nPlayers)).forEach(f => options.push({ kind: 'house', lines: tidy(f), authors: [] }));
     return { options: shuffle(options, rand).map((o, i) => Object.assign(o, { oid: 'o' + i })), truthers };
   }
 

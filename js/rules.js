@@ -1,6 +1,6 @@
 // Stanza and Deliver rules. Pure functions: no Firebase, no screen. Runs in the browser and in Node for tests.
 (function (root) {
-  const RULES = { truthPoints: 3, foolPoints: 2, favPoints: 2, maxLine: 100, maxPlayers: 8, minOptions: 5, badShare: 0.25 };
+  const RULES = { truthPoints: 3, foolPoints: 2, favPoints: 2, maxLine: 100, maxPlayers: 8, writeSecs: 90, voteSecs: 90, minOptions: 5, badShare: 0.25 };
 
   const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f’‘'`]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
 
@@ -55,7 +55,7 @@
     const by = {}, row = {}, deltas = {}, stats = {};
     const rows = options.map(o => { by[o.oid] = o; return row[o.oid] = { oid: o.oid, voters: [], fans: [], points: {}, writers: o.kind === 'truth' ? truthers.slice() : [] }; });
     const pay = (oid, id, n) => { deltas[id] = (deltas[id] || 0) + n; row[oid].points[id] = (row[oid].points[id] || 0) + n; };
-    const st = (id, k) => { stats[id] = stats[id] || { fooled: 0, found: 0, fans: 0, laurels: 0 }; stats[id][k]++; };
+    const st = (id, k) => { stats[id] = stats[id] || { fooled: 0, found: 0, fans: 0 }; stats[id][k]++; };
     const real = options.find(o => o.kind === 'truth').oid;
     truthers.forEach(id => pay(real, id, RULES.truthPoints));
     for (const id of Object.keys(guesses)) {
@@ -71,11 +71,7 @@
       row[o.oid].fans.push(id);
       o.authors.forEach(a => { pay(o.oid, a, RULES.favPoints); st(a, 'fans'); });
     }
-    // Poet Laureate: the verse with the most favourite votes. Ties share the title. It can be the real poet or the house.
-    const top = Math.max(...rows.map(r => r.fans.length));
-    const laureates = top ? rows.filter(r => r.fans.length === top).map(r => r.oid) : [];
-    laureates.forEach(oid => by[oid].authors.forEach(a => st(a, 'laurels')));
-    return { deltas, rows, stats, laureates };
+    return { deltas, rows, stats };
   }
 
   const addUp = (a, b) => { const o = Object.assign({}, a || {}); for (const k in b || {}) o[k] = (o[k] || 0) + b[k]; return o; };
@@ -105,10 +101,17 @@
     return out;
   }
 
-  // End-of-game titles. Ties share.
+  // The player-written verse with the most favourite votes so far this game. The earlier one keeps it on a tie.
+  function bestLoved(G, rows) {
+    let top = G.best || null;
+    for (const o of G.options) { const n = rows.find(r => r.oid === o.oid).fans.length; if (o.authors.length && n > (top ? top.n : 0)) top = { id: G.poemId, lines: o.lines, authors: o.authors, n }; }
+    return top;
+  }
+
+  // End-of-game titles. Ties share. The laureate has the most favourite votes over the whole game.
   function awards(stats) {
     const best = k => { const v = Math.max(0, ...Object.values(stats || {}).map(s => s[k] || 0)); return v ? { ids: Object.keys(stats).filter(id => stats[id][k] === v), value: v } : null; };
-    return { laureate: best('laurels'), forger: best('fooled'), scholar: best('found') };
+    return { laureate: best('fans'), forger: best('fooled'), scholar: best('found') };
   }
 
   // One round's verses, for a bank of human-written fakes. No names.
@@ -117,7 +120,7 @@
       verses: G.options.map(o => { const r = G.results.rows.find(x => x.oid === o.oid); return { kind: o.kind, lines: o.lines.join(' / '), guessed: r.voters.length, favourite: r.fans.length }; }) };
   }
 
-  const api = { RULES, norm, tidy, tidyLine, shuffle, isTruth, houseCount, buildOptions, scoreRound, addUp, addStats, pickPoems, oddWords, awards, roundRecord };
+  const api = { RULES, norm, tidy, tidyLine, shuffle, isTruth, houseCount, buildOptions, scoreRound, bestLoved, addUp, addStats, pickPoems, oddWords, awards, roundRecord };
   root.Stanza = api;
   if (typeof module !== 'undefined') module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

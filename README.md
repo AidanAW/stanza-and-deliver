@@ -7,7 +7,8 @@ Runs on GitHub Pages with Firebase Realtime Database (the project shared with Sk
 ## Rules in short
 
 - Spot the real lines: 3 points. Each player you fool: 2. Each player who picks your lines as their favourite: 2.
-- The verse with the most favourite votes is Poet Laureate for the round. Ties share it, and the real poet or the house can win it.
+- 90 seconds to write and 90 to vote. The game moves on when everyone has locked in or time runs out, and unfinished lines go in as they are. The host can add 30 seconds at a time.
+- At the end, whoever won the most favourite votes is Poet Laureate. Ties share it.
 - Players guess and pick a favourite on the same screen, and nobody can pick their own verse.
 - The poet is only named at the reveal.
 - Write the real lines from memory (small slips allowed) and you get 3 points, then only pick a favourite.

@@ -26,7 +26,10 @@ for (let s = 1; s < 3000; s++) for (const n of [3, 5, 8]) {
 assert(Math.abs(bad / tot - .25) < .01, bad / tot);
 const o = [{ oid: 'o0', kind: 'truth', authors: [] }, { oid: 'o1', kind: 'forged', authors: ['a'] }, { oid: 'o2', kind: 'forged', authors: ['b'] }, { oid: 'o3', kind: 'house', authors: [] }];
 let r = R.scoreRound(o, { a: 'o0', b: 'o1', c: 'o1', k: 'o1' }, { a: 'o1', b: 'o1', c: 'o1', k: 'o0' }, ['k']);
-assert.deepEqual(r.deltas, { k: 3, a: 3 + 2 + 2 + 2 + 2 }); assert.deepEqual(r.laureates, ['o1']);
-r = R.scoreRound(o, {}, { a: 'o0', b: 'o1' }, []); assert.deepEqual(r.laureates, ['o0', 'o1']); assert.deepEqual(r.deltas, { a: 2 });
-assert.deepEqual(R.scoreRound(o, {}, {}, []).laureates, []);
+assert.deepEqual(r.deltas, { k: 3, a: 3 + 2 + 2 + 2 + 2 });
+r = R.scoreRound(o, {}, { a: 'o0', b: 'o1' }, []); assert.deepEqual(r.deltas, { a: 2 });
+r = R.scoreRound(o, {}, { a: 'o2', b: 'o1', c: 'o1' }, []); const g1 = { poemId: 'x', options: o.map(x => Object.assign({ lines: [x.oid] }, x)) };
+const b1 = R.bestLoved(g1, r.rows); assert.deepEqual([b1.n, b1.authors], [2, ['a']]);
+assert.equal(R.bestLoved(Object.assign({ best: { n: 2, authors: ['z'] } }, g1), r.rows).authors[0], 'z');
+assert.deepEqual(R.awards(r.stats).laureate, { ids: ['a'], value: 2 });
 console.log('rules ok; terrible share', (bad / tot).toFixed(3));

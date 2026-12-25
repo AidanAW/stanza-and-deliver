@@ -51,11 +51,12 @@
   }
 
   // guesses and favs: {playerId: oid}. truthers wrote the real lines: they score at once and don't guess, but still pick a favourite.
-  function scoreRound(options, guesses, favs, truthers) {
+  // idle: players who handed nothing in. Only used for the booby prizes.
+  function scoreRound(options, guesses, favs, truthers, idle) {
     const by = {}, row = {}, deltas = {}, stats = {};
     const rows = options.map(o => { by[o.oid] = o; return row[o.oid] = { oid: o.oid, voters: [], fans: [], points: {}, writers: o.kind === 'truth' ? truthers.slice() : [] }; });
     const pay = (oid, id, n) => { deltas[id] = (deltas[id] || 0) + n; row[oid].points[id] = (row[oid].points[id] || 0) + n; };
-    const st = (id, k) => { stats[id] = stats[id] || { fooled: 0, found: 0, fans: 0 }; stats[id][k]++; };
+    const st = (id, k) => { stats[id] = stats[id] || { fooled: 0, found: 0, fans: 0, duped: 0, bitten: 0, ignored: 0, idle: 0 }; stats[id][k]++; };
     const real = options.find(o => o.kind === 'truth').oid;
     truthers.forEach(id => pay(real, id, RULES.truthPoints));
     for (const id of Object.keys(guesses)) {
@@ -63,7 +64,10 @@
       if (!o || truthers.includes(id) || o.authors.includes(id)) continue;
       row[o.oid].voters.push(id);
       if (o.kind === 'truth') { pay(o.oid, id, RULES.truthPoints); st(id, 'found'); }
-      else o.authors.forEach(a => { pay(o.oid, a, RULES.foolPoints); st(a, 'fooled'); });
+      else {
+        st(id, 'duped'); if (o.kind === 'house') st(id, 'bitten');
+        o.authors.forEach(a => { pay(o.oid, a, RULES.foolPoints); st(a, 'fooled'); });
+      }
     }
     for (const id of Object.keys(favs)) {
       const o = by[favs[id]];
@@ -71,6 +75,8 @@
       row[o.oid].fans.push(id);
       o.authors.forEach(a => { pay(o.oid, a, RULES.favPoints); st(a, 'fans'); });
     }
+    options.forEach(o => { if (!row[o.oid].voters.length && !row[o.oid].fans.length) o.authors.forEach(a => st(a, 'ignored')); });
+    (idle || []).forEach(id => st(id, 'idle'));
     return { deltas, rows, stats };
   }
 
@@ -108,19 +114,13 @@
     return top;
   }
 
-  // End-of-game titles. Ties share. The laureate has the most favourite votes over the whole game.
-  function awards(stats) {
-    const best = k => { const v = Math.max(0, ...Object.values(stats || {}).map(s => s[k] || 0)); return v ? { ids: Object.keys(stats).filter(id => stats[id][k] === v), value: v } : null; };
-    return { laureate: best('fans'), forger: best('fooled'), scholar: best('found') };
-  }
-
   // One round's verses, for a bank of human-written fakes. No names.
   function roundRecord(gid, round, poem, G, nPlayers) {
     return { gid, round, poemId: poem.id, at: Date.now(), players: nPlayers, knewIt: (G.truthers || []).length,
       verses: G.options.map(o => { const r = G.results.rows.find(x => x.oid === o.oid); return { kind: o.kind, lines: o.lines.join(' / '), guessed: r.voters.length, favourite: r.fans.length }; }) };
   }
 
-  const api = { RULES, norm, tidy, tidyLine, shuffle, isTruth, houseCount, buildOptions, scoreRound, bestLoved, addUp, addStats, pickPoems, oddWords, awards, roundRecord };
+  const api = { RULES, norm, tidy, tidyLine, shuffle, isTruth, houseCount, buildOptions, scoreRound, bestLoved, addUp, addStats, pickPoems, oddWords, roundRecord };
   root.Stanza = api;
   if (typeof module !== 'undefined') module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

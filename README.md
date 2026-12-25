@@ -48,3 +48,7 @@ Everything lives under `stanza/`. `rooms` holds live games: anyone signed in who
 ## Time limits
 
 The host sets them in the lobby (default 2 minutes to write, 1½ to vote, or no limit), and they stay on that phone for next time. The countdown is pinned to the top right on every phone. The game moves on when everyone has locked in or time runs out.
+
+## Scores and prizes
+
+`js/summary.js` draws the scoreboard (each point coloured by where it came from) and the prizes. Duperonomy, Stanza and Deliver and Hoodwinked each keep a copy of the same file, so copy any change across. The prizes and their names are in `js/app.js` (HONOURS and SHAMES), and the pictures in `js/art.js`.

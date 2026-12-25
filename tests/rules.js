@@ -31,5 +31,4 @@ r = R.scoreRound(o, {}, { a: 'o0', b: 'o1' }, []); assert.deepEqual(r.deltas, { 
 r = R.scoreRound(o, {}, { a: 'o2', b: 'o1', c: 'o1' }, []); const g1 = { poemId: 'x', options: o.map(x => Object.assign({ lines: [x.oid] }, x)) };
 const b1 = R.bestLoved(g1, r.rows); assert.deepEqual([b1.n, b1.authors], [2, ['a']]);
 assert.equal(R.bestLoved(Object.assign({ best: { n: 2, authors: ['z'] } }, g1), r.rows).authors[0], 'z');
-assert.deepEqual(R.awards(r.stats).laureate, { ids: ['a'], value: 2 });
 console.log('rules ok; terrible share', (bad / tot).toFixed(3));

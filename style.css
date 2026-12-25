@@ -76,10 +76,6 @@ textarea{resize:vertical;min-height:84px}
 .note{border:1px solid var(--rule);padding:10px 12px;margin:14px 0 0;background:rgba(255,250,235,.45)}
 .msg{color:var(--wax);font-weight:700;margin:0 0 8px}.msg:empty{display:none}
 
-.laureate{text-align:center;padding:26px 20px}
-.laureate svg{width:92px;height:74px;color:var(--laurel)}
-.laureate h2{font-size:34px;margin:4px 0 6px}
-.laureate .verse{margin-top:14px;font-style:italic}
 .res .by{margin:8px 0 0}.res .by b{font-weight:700}
 .res .who{color:var(--faded);margin:2px 0 0}
 .res .pts{font-weight:700;color:var(--wax);margin:2px 0 0}
@@ -92,7 +88,6 @@ td.n{text-align:right;font-weight:700;font-variant-numeric:tabular-nums;width:2.
 td.d{text-align:right;color:var(--laurel);font-weight:700;width:3.5em}
 .seg{display:flex;gap:8px;margin-bottom:10px}.seg button{flex:1;min-height:46px;border-radius:3px;border:1px solid #8f7f58;background:none;color:var(--ink);font-weight:700;cursor:pointer}
 .seg button.on{background:var(--ink);border-color:var(--ink);color:var(--paper-hi)}
-.awards{margin:18px 0 0}.awards dt{color:var(--faded)}.awards dd{margin:0 0 9px;font-weight:700}
 .modal{position:fixed;inset:0;background:rgba(14,7,3,.7);display:grid;place-items:center;padding:16px;z-index:9}
 .modal .sheet{max-width:420px;width:100%;margin:0}
 .nl{list-style:none;margin:10px 0 0;padding:0}.nl li{border-top:1px solid var(--rule);padding:8px 0}.nl small{display:block;color:var(--faded);font-size:15px}
@@ -108,3 +103,29 @@ td.d{text-align:right;color:var(--laurel);font-weight:700;width:3.5em}
 .timing .top{padding-right:104px}
 @keyframes hurry{50%{transform:scale(1.08)}}#timer.low{animation:hurry 1s infinite}
 #timer.low{background:var(--wax);color:#fff4e2}
+
+:root{--src-truth:#4f7d43;--src-fool:#a3303c;--src-fav:#dfae3a;--src-old:#a79c82;--line:var(--rule);--prize:rgba(255,250,235,.5);--round:3px;--accent:var(--wax);--head:var(--verse);--plain:var(--ui);--soft-ink:var(--faded)}
+/* Scoreboard and prizes (js/summary.js) */
+.trow{padding:9px 0 10px;border-top:1px solid var(--line)}.trow:first-child{border-top:0}
+.thead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:20px}.thead b{font-size:25px;font-variant-numeric:tabular-nums}
+.grow{display:block;width:100%;height:auto;margin:1px 0 4px;overflow:visible}
+.grow .stem{fill:none;stroke:var(--ink);stroke-width:2.5}.grow .bit{stroke:var(--ink);stroke-width:.9}.grow .berry,.grow .none{fill:var(--src-fool);stroke:var(--ink)}
+.grow .none{fill:none;stroke-dasharray:2 3}
+.old{fill:var(--src-old)}.truth.bit{fill:var(--src-truth)}.fool.bit{fill:var(--src-fool)}.fav.bit{fill:var(--src-fav)}
+@keyframes sprout{from{transform:scale(0)}}.grow .new{transform-box:fill-box;transform-origin:left center;animation:sprout .35s backwards}
+.srcs{display:flex;flex-wrap:wrap;gap:2px 16px}
+.src{display:inline-flex;align-items:baseline;gap:6px;font:400 16.5px/1.35 var(--plain)}
+.src i{flex:none;width:12px;height:12px;border-radius:50%;border:1px solid var(--ink);transform:translateY(1px)}.src b{font-weight:700}.src b:empty{display:none}
+.src.truth i{background:var(--src-truth)}.src.fool i{background:var(--src-fool)}.src.fav i{background:var(--src-fav)}.src.nil{color:var(--soft-ink)}
+.res .srcs{margin-top:7px}
+.prize{margin:0 0 10px;border:1.5px solid var(--line);background:var(--prize);border-radius:var(--round);overflow:hidden}
+.phead,.prize.none{display:flex;align-items:center;gap:14px;width:100%;padding:9px;border:0;background:none;color:inherit;text-align:left;font:inherit;line-height:1.25;cursor:pointer}.prize.none{cursor:default}
+.chev{width:24px;height:24px;flex:none;margin-right:2px;transition:transform .2s}.phead[aria-expanded=true] .chev{transform:rotate(180deg)}
+.art{flex:none;width:84px;height:84px;border:1.5px solid var(--ink);border-radius:calc(var(--round) * .6);overflow:hidden}.art svg{display:block;width:100%;height:100%}
+.big .art{width:116px;height:116px}.none .art{filter:grayscale(1);opacity:.6}
+.who>span{display:block}.phead .who{flex:1}
+.pname{color:var(--accent);font-size:19px}.big .pname{font-size:22px}
+.prize .winner{font-family:var(--head);font-size:23px;line-height:1.15;overflow-wrap:anywhere}.big .winner{font-size:31px}
+.places{padding:4px 14px 12px;border-top:1px solid var(--line)}.places p{margin:8px 0}
+.places ol{list-style:none;margin:0;padding:0;font-size:17px}.places li{display:grid;grid-template-columns:2.4em 1fr auto;gap:4px 8px;padding:7px 0;border-top:1px solid var(--line)}.places li b{color:var(--accent)}
+.thead,.pname{font-family:var(--verse)}

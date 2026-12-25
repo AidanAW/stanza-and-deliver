@@ -98,8 +98,13 @@ td.d{text-align:right;color:var(--laurel);font-weight:700;width:3.5em}
 .nl{list-style:none;margin:10px 0 0;padding:0}.nl li{border-top:1px solid var(--rule);padding:8px 0}.nl small{display:block;color:var(--faded);font-size:15px}
 #toast{position:fixed;left:16px;right:16px;bottom:84px;max-width:620px;margin:0 auto;padding:13px 16px;background:var(--ink);color:var(--paper-hi);border-radius:3px;z-index:10;box-shadow:0 8px 24px rgba(12,5,1,.6)}
 .bar{display:flex;align-items:center;gap:12px;min-height:44px;margin-bottom:10px}.bar .rnd{margin:0}
-.clock{margin-left:auto;display:flex;align-items:center;gap:8px}
-#timer{font-family:var(--verse);font-size:27px;line-height:1;font-variant-numeric:tabular-nums}#timer.low{color:var(--wax)}
-.more{min-height:44px;padding:0 11px;border-radius:3px;border:1px solid #8f7f58;background:none;color:var(--ink);font-weight:700;font-size:15px;cursor:pointer}
+.more{margin-left:auto;min-height:44px;padding:0 11px;border-radius:3px;border:1px solid #8f7f58;background:none;color:var(--ink);font-weight:700;font-size:15px;cursor:pointer}
 .verse.before{color:var(--faded)}
 .hostbar .btn[disabled]{opacity:1;background:#cdbf9a;border-color:#8f7f58;color:#4d4433}
+
+/* The countdown stays in the top right corner on every screen, however far you scroll */
+#timer{position:fixed;top:calc(8px + env(safe-area-inset-top));right:max(12px,calc(50vw - 318px));z-index:8;min-width:78px;padding:7px 11px;text-align:center;line-height:1;font-variant-numeric:tabular-nums;font-family:var(--verse);font-size:27px;color:var(--ink);background:var(--paper-hi);border:1px solid #8f7f58;border-radius:3px;box-shadow:0 3px 8px rgba(12,5,1,.55)}
+#timer[hidden]{display:none}
+.timing .top{padding-right:104px}
+@keyframes hurry{50%{transform:scale(1.08)}}#timer.low{animation:hurry 1s infinite}
+#timer.low{background:var(--wax);color:#fff4e2}

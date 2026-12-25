@@ -22,9 +22,15 @@ with sync_playwright() as pw:
     A.fill('#nick', 'Alex'); A.click('text=Start a new room'); A.wait_for_selector('.code'); code = A.inner_text('.code')
     for p, n in ((B, 'Bea'), (C, 'Cal')): p.goto(U + '#' + code); p.wait_for_selector('#nick'); p.fill('#nick', n); p.click('button:has-text("Join")')
     W(700); ok('lobby shows 3 players', A.locator('[data-role=lobby] .chip').count() == 3); shot(A, 'lobby')
-    A.click('.seg button:has-text("3")'); A.click('text=Start the game'); W(600)
+    ok('default 2 min to write', A.inner_text('[data-time=write] .on') == '2 min' and '2 min to write' in B.inner_text('#app')); A.click('[data-time=write] button:has-text("3 min")'); W(300)
+    ok('friends see the new time', '3 min to write' in B.inner_text('#app'))
+    A.click('.seg button:text-is("3")'); A.click('text=Start the game'); W(600)
+    ok('timer pinned top right for everyone', all(p.is_visible('#timer') and p.inner_text('#timer')[0] in '23' and p.evaluate("(scrollTo(0,9999),(r=>r.top<20&&innerWidth-r.right<20)(document.getElementById('timer').getBoundingClientRect()))") for p in (A, B, C)))
+
     DB = lambda: json.loads(A.evaluate('localStorage.fakedb'))['stanza']
     G = lambda: json.loads(DB()['rooms'][code]['game']['json'])
+    RAW = lambda: DB()['rooms'][code]['game']
+    setg = lambda patch: A.evaluate("([p,j])=>firebase.database().ref(p).set(j)", ['stanza/rooms/' + code + '/game', (lambda r: dict(rev=r['rev'] + 1, json=json.dumps({**json.loads(r['json']), **patch})))(RAW())])
     g = G(); poem = A.evaluate(f"STANZA_POEMS.find(p=>p.id==='{g['poemId']}')")
     ok('3 different poems', len(set(g['order'])) == 3); ok('poem marked played', g['poemId'] in DB()['played'])
     ok('poet not shown while writing', poem['poet'] not in A.inner_text('body') and poem['title'] not in A.inner_text('#app'))
@@ -49,7 +55,7 @@ with sync_playwright() as pw:
     W(900); ok('waits for the last vote', G()['phase'] == 'vote'); C.click('text=Lock in my votes'); W(1100); g = G(); ok('reveals by itself', g['phase'] == 'reveal')
     ok('scores: Alex 2, Bea 3, Cal 2+4+3', g['scores'] == {'uAlex': 2, 'uBea': 3, 'uCal': 9})
     ok('no laureate until the end', B.locator('.laureate').count() == 0); ok('poet revealed', poem['poet'] in B.inner_text('.attrib')); shot(A, 'reveal')
-    A.evaluate('Stanza.RULES.writeSecs = 4; Stanza.RULES.voteSecs = 2')
+    ok('no timer on the reveal', not A.is_visible('#timer')); setg({'times': {'write': 4, 'vote': 2}}); W(300)
     A.click('text=Next poem'); W(600); rec = list(DB()['answers'].values())
     ok('round logged without names', len(rec) == 1 and len(rec[0]['verses']) == 4 and 'Alex' not in json.dumps(rec) and 'uAlex' not in json.dumps(rec))
     ok('round 2, new poem, blank lines', G()['round'] == 2 and G()['poemId'] != poem['id'] and C.input_value('#line0') == '')

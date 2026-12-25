@@ -119,16 +119,23 @@ async function joinRoom(code) {
   } catch (e) { fail(e); }
   S.busy = false; paint(true);
 }
-const freshGame = () => ({ v: 1, gid: 'g' + Date.now().toString(36), hostId: S.uid, phase: 'lobby', round: 0, totalRounds: S.rounds, order: [], poemId: null, options: [], truthers: [], results: null, scores: {}, stats: {} });
+const freshGame = () => ({ v: 1, gid: 'g' + Date.now().toString(36), hostId: S.uid, phase: 'lobby', times: store.get('times', null) || { write: H.RULES.writeSecs, vote: H.RULES.voteSecs }, round: 0, totalRounds: S.rounds, order: [], poemId: null, options: [], truthers: [], results: null, scores: {}, stats: {} });
 
 /* ---------- Host actions ---------- */
-const R = H.RULES, until = secs => now() + secs * 1000;
+const R = H.RULES, until = secs => secs ? now() + secs * 1000 : null;      // no time limit: no deadline
+const mins = n => !n ? 'No limit' : n === 90 ? '1½ min' : n / 60 + ' min';
+const timesOf = () => Object.assign({ write: R.writeSecs, vote: R.voteSecs }, S.G && S.G.times);
+function setTime(k, v) { const t = Object.assign(timesOf(), { [k]: v }); store.set('times', t); writeGame({ times: t }); }
+const timeSetting = (k, label, list) => [h('h3', { text: label }), h('div', { class: 'seg', 'data-time': k }, list.map(n => { const on = timesOf()[k] === n; return h('button', { class: on ? 'on' : '', 'aria-pressed': String(on), onclick: () => setTime(k, n), text: mins(n) }); }))];
+const timeSettings = () => timeSetting('write', 'Time to write', [60, 120, 180, 0]).concat(timeSetting('vote', 'Time to vote', [60, 90, 120, 0]));
+const timeNote = () => { const t = timesOf(), say = (n, w) => n ? mins(n) + ' to ' + w : 'no time limit to ' + w; return 'You\'ll have ' + say(t.write, 'write') + ' and ' + say(t.vote, 'vote') + '.'; };
+
 function markPlayed(id) { S.played[id] = Date.now(); db.ref(ROOT + 'played/' + id).set(S.played[id]).catch(() => {}); }
 function start() {
   if (!isHost()) return;
   const order = H.pickPoems(POEMS, S.played, S.rounds);
   markPlayed(order[0]);
-  writeGame({ phase: 'write', deadline: until(R.writeSecs), best: null, round: 1, totalRounds: order.length, order, poemId: order[0], options: [], truthers: [], results: null, scores: {}, stats: {} });
+  writeGame({ phase: 'write', deadline: until(timesOf().write), best: null, round: 1, totalRounds: order.length, order, poemId: order[0], options: [], truthers: [], results: null, scores: {}, stats: {} });
 }
 // Each player's record says which game and round it belongs to, so nothing carries over by accident.
 const key = () => S.G.gid + ':' + S.G.round;
@@ -141,7 +148,7 @@ const voted = id => !!favOf(id) && (isTruther(id) || !!guessOf(id));
 function collect() {
   if (!isHost() || S.G.phase !== 'write') return;
   const verses = players().filter(wrote).map(id => ({ id, lines: S.P[id].lie.split('\n') }));
-  writeGame(Object.assign({ phase: 'vote', deadline: until(R.voteSecs) }, H.buildOptions(poem(), verses, players().length)));
+  writeGame(Object.assign({ phase: 'vote', deadline: until(timesOf().vote) }, H.buildOptions(poem(), verses, players().length)));
 }
 function reveal() {
   if (!isHost() || S.G.phase !== 'vote') return;
@@ -154,9 +161,11 @@ const addTime = () => writeGame({ deadline: Math.max(S.G.deadline || 0, now()) +
 // Runs twice a second. The host's phone moves the game on when everyone is in, or when time runs out.
 function tick() {
   const G = S.G, el = $('timer');
+  const running = !!(G && S.room && G.deadline && (G.phase === 'write' || G.phase === 'vote'));
+  el.hidden = !running; document.body.classList.toggle('timing', running);
+  if (running) { const n = Math.max(0, Math.ceil((G.deadline - now()) / 1000)); el.textContent = Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0'); el.classList.toggle('low', n <= 10); }
   if (!G || !S.room || !joined() || (G.phase !== 'write' && G.phase !== 'vote')) return;
   const left = G.deadline ? G.deadline - now() : Infinity;
-  if (el && G.deadline) { const n = Math.max(0, Math.ceil(left / 1000)); el.textContent = Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0'); el.classList.toggle('low', n <= 10); }
   if (G.phase === 'write' && left <= 0 && S.timedOut !== G.deadline) { S.timedOut = G.deadline; if (!wrote(S.uid)) handInDraft(); }
   if (!isHost()) return;
   const ids = players();
@@ -175,7 +184,7 @@ function next() {
   const G = S.G; logRound();
   if (G.round >= G.totalRounds) return writeGame({ phase: 'final' });
   markPlayed(G.order[G.round]);
-  writeGame({ phase: 'write', deadline: until(R.writeSecs), round: G.round + 1, poemId: G.order[G.round], options: [], truthers: [], results: null });
+  writeGame({ phase: 'write', deadline: until(timesOf().write), round: G.round + 1, poemId: G.order[G.round], options: [], truthers: [], results: null });
 }
 function endNow() { logRound(); writeGame({ phase: 'final' }); }
 function playAgain() { S.confirm = null; writeGame(freshGame()); }
@@ -216,7 +225,7 @@ const verse = (two, cls) => h('p', { class: 'verse' + (cls ? ' ' + cls : '') }, 
 const list = ids => { const n = ids.map(nameOf); return n.length < 2 ? n.join('') : n.slice(0, -1).join(', ') + ' and ' + n[n.length - 1]; };
 const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
 const roundLine = () => h('div', { class: 'rnd', text: 'Round ' + S.G.round + ' of ' + S.G.totalRounds });
-const timeBar = () => h('div', { class: 'bar' }, roundLine(), h('div', { class: 'clock' }, h('span', { id: 'timer', role: 'timer' }), isHost() ? h('button', { class: 'more', onclick: addTime, text: '+30s' }) : null));
+const timeBar = () => h('div', { class: 'bar' }, roundLine(), isHost() && S.G.deadline ? h('button', { class: 'more', onclick: addTime, text: '+30s' }) : null);
 function nameField() {
   return [h('label', { for: 'nick', text: 'Your name' }),
     h('input', { type: 'text', id: 'nick', maxlength: '16', autocomplete: 'nickname', value: S.nick, oninput: e => { S.nick = e.target.value; } })];
@@ -233,7 +242,7 @@ const howTo = () => h('div', { class: 'sheet' }, h('h3', { text: 'How to play' }
   h('li', null, 'Forge the next two lines. The poet stays secret until the end of the round.'),
   h('li', null, 'Read everyone\'s lines, with the real ones hidden among them. Mark the pair you think is real, and the pair you like best.'),
   h('li', null, 'Spot the real lines for ' + R.truthPoints + ' points. Earn ' + R.foolPoints + ' for each player you fool, and ' + R.favPoints + ' for each player who likes yours best.'),
-  h('li', null, 'You have ' + R.writeSecs + ' seconds to write and ' + R.voteSecs + ' to vote. The game moves on as soon as everyone is in, and the host can add time.'),
+  h('li', null, 'The host sets the time limits, and can add time during a round. The game moves on as soon as everyone is in.'),
   h('li', null, 'At the end, whoever won the most favourite votes is Poet Laureate.'),
   h('li', null, 'If you know the poem and write the real lines, you get ' + R.truthPoints + ' points and only vote for a favourite.')));
 
@@ -266,9 +275,10 @@ function vLobby() {
     h('p', { class: 'muted', text: 'Friends join with this code or the link.' }), shareButton(),
     h('h3', { style: 'margin-top:20px', text: 'Players' }), rosterBox('lobby')))];
   if (!joined()) return out.concat(joinSheet(), howTo());
-  if (!isHost()) return out.concat(h('div', { class: 'sheet' }, h('p', { style: 'margin:0', text: 'You\'re in. Waiting for ' + nameOf(S.G.hostId) + ' to start.' })), howTo());
+  if (!isHost()) return out.concat(h('div', { class: 'sheet' }, h('p', { style: 'margin:0', text: 'You\'re in. Waiting for ' + nameOf(S.G.hostId) + ' to start. ' + timeNote() })), howTo());
   return out.concat(h('div', { class: 'sheet' }, h('h3', { text: 'Rounds' }),
     h('div', { class: 'seg' }, [3, 5, 8].map(n => h('button', { class: S.rounds === n ? 'on' : '', 'aria-pressed': String(S.rounds === n), onclick: () => { S.rounds = n; paint(true); }, text: String(n) }))),
+    timeSettings(),
     h('p', { class: 'muted small', style: 'margin:0', text: fresh + ' of ' + POEMS.length + ' extracts never played. Those come first. With fewer than four players, the house adds fakes of its own.' })),
     howTo(), hostBar('Start the game', start));
 }
@@ -353,7 +363,7 @@ let lastKey = '', toastFor = '';
 function viewKey() {
   const G = S.G, p = me();
   return [S.ready, S.room, S.busy, G && [G.phase, G.round, G.gid, G.hostId], joined(), p && [p.lieR, p.lie, p.voteR, p.vote, p.favR, p.fav, p.lockR], S.editing, S.rounds, S.confirm, S.notice,
-    G && G.phase === 'lobby' && Object.keys(S.played).length, G && G.phase === 'final' && players().join()].join('|');
+    G && G.phase === 'lobby' && [Object.keys(S.played).length, JSON.stringify(G.times)], G && G.phase === 'final' && players().join()].join('|');
 }
 function paint(force) {
   const k = viewKey();
@@ -391,6 +401,7 @@ function dyn() {
   if (G && S.room && G.phase !== 'lobby' && joined()) { statusEl.hidden = false; statusEl.textContent = (!S.online ? 'Reconnecting… ' : '') + ((G.scores && G.scores[S.uid]) || 0) + ' pts'; }
   else if (S.room && !S.online) { statusEl.hidden = false; statusEl.textContent = 'Reconnecting…'; }
   else statusEl.hidden = true;
+  if (S.online && document.body.classList.contains('timing')) statusEl.hidden = true;      // the timer takes its place
   const ids = players();
   const fill = (role, doneFn) => {
     const box = document.querySelector('[data-role="' + role + '"]'); if (!box) return;

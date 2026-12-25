@@ -1,6 +1,6 @@
 // Stanza and Deliver rules. Pure functions: no Firebase, no screen. Runs in the browser and in Node for tests.
 (function (root) {
-  const RULES = { truthPoints: 3, foolPoints: 2, favPoints: 2, maxLine: 100, maxPlayers: 8, writeSecs: 90, voteSecs: 90, minOptions: 5, badShare: 0.25 };
+  const RULES = { truthPoints: 3, foolPoints: 2, favPoints: 2, maxLine: 100, maxPlayers: 8, writeSecs: 120, voteSecs: 90, minOptions: 5, badShare: 0.25 };
 
   const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f’‘'`]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
 

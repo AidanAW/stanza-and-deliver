@@ -7,7 +7,7 @@ Runs on GitHub Pages with Firebase Realtime Database (the project shared with Sk
 ## Rules in short
 
 - Spot the real lines: 3 points. Each player you fool: 2. Each player who picks your lines as their favourite: 2.
-- 90 seconds to write and 90 to vote. The game moves on when everyone has locked in or time runs out, and unfinished lines go in as they are. The host can add 30 seconds at a time.
+- The game moves on when everyone has locked in or time runs out, and unfinished lines go in as they are. The host can add 30 seconds at a time.
 - At the end, whoever won the most favourite votes is Poet Laureate. Ties share it.
 - Players guess and pick a favourite on the same screen, and nobody can pick their own verse.
 - The poet is only named at the reveal.
@@ -44,3 +44,7 @@ All were published before 1929. The extracts were checked against Project Gutenb
 ## Data
 
 Everything lives under `stanza/`. `rooms` holds live games: anyone signed in who knows the code can read one, answers included. `played` records when each extract last came up, across all rooms. `answers` logs each round's verses with how many people they fooled and charmed, without names. `notes` holds playtest notes. Those last three are publicly readable.
+
+## Time limits
+
+The host sets them in the lobby (default 2 minutes to write, 1½ to vote, or no limit), and they stay on that phone for next time. The countdown is pinned to the top right on every phone. The game moves on when everyone has locked in or time runs out.
